@@ -1,0 +1,9 @@
+# 本地生成的配置与二进制资源，不提交
+wifi.json
+cfg.json
+*.bin
+*.mpy
+boot_log*.txt
+check_*.jpg
+screen_now.png
+backup_*.bin

@@ -1,2 +1,63 @@
-# ESP32-Weather-Clock
-ESP32 MicroPython desktop weather clock with 2.8-inch display, NTP, Open-Meteo forecast, local web console and Wake-on-LAN.
+# ESP32 桌面天气钟（ESP32-Weather-Clock）
+
+基于 **ESP32-WROOM-32E / MicroPython v1.29.0** 的 2.8 寸桌面天气钟，屏幕为 **320×240 横屏（ST7789P3）**，配手机局域网网页控制台。
+
+## 功能
+
+- NTP 精准对时，主界面显示到秒，每 10 分钟自动重新对时
+- Open-Meteo 免 Key 天气：实时天气、降水概率、湿度、风力、能见度、未来三天预报
+- 未来 12 小时温度趋势图
+- 电池电压/百分比显示、日间/夜间自动亮度
+- 城市搜索与切换（中文界面）
+- 手机网页控制：Wi-Fi 配置、亮度、夜间时段、刷新间隔、显示项、上下翻转、颜色反相、立即刷新、重置
+- Wake-on-LAN：网页一键发送魔术包唤醒电脑（需电脑接网线并在 BIOS/Windows 开启网络唤醒）
+
+## 文件说明
+
+| 文件 | 用途 |
+| --- | --- |
+| `main.py` | 主程序源码（MicroPython） |
+| `app.mpy` | 由 `main.py` 编译后的字节码，烧录到板子 `/app.mpy` 更省内存（本仓库不提交二进制，需自行编译） |
+| `boot_launcher.py` | 启动引导，烧录为板子 `/main.py`，负责 `import app` |
+| `page.html` | 网页控制台，烧录到板子 `/page.html`，由板子通过 HTTP 提供 |
+
+> 板子还需要字体与图片资源文件：`font.bin`、`bg.bin`、`icon.bin`、`icon_l.bin` 等（体积较大，未放入仓库；需根据实际屏幕素材另行生成/烧录）。
+
+## 烧录与运行
+
+1. 给 ESP32 烧录 MicroPython v1.29.0 固件。
+2. 修改 `main.py` 顶部配置（Wi-Fi 名称/密码；或留空，首次用热点配置），并把 `PC_MAC` 改成自己电脑的**有线网卡 MAC**。
+3. 在电脑上编译：
+
+   ```bash
+   mpy-cross -o app.mpy main.py
+   ```
+
+4. 将以下文件上传到板子根目录：
+
+   - `/main.py` ← `boot_launcher.py`
+   - `/app.mpy` ← 编译产物 `app.mpy`
+   - `/page.html` ← `page.html`
+   - 字体、背景、图标等资源文件
+
+5. 复位后：
+   - 连上 Wi-Fi 时，屏幕会显示设备 IP；浏览器打开 `http://<设备IP>/` 即可进入控制台。
+   - 首次未配置或连不上 Wi-Fi 时，ESP32 开热点 `WeatherClock`（密码 `12345678`），手机连接后打开 `http://192.168.4.1/`。
+
+## 网页控制
+
+控制台页面通过 `/page.html` 提供，支持：
+
+- 实时状态：时钟、温度、天气、电量、信号、运行时长
+- Wi-Fi 保存与重启、固定当前 IP
+- 亮度、夜间亮度与夜间时段
+- 天气刷新间隔、立即刷新并重新对时
+- 城市搜索、显示标签
+- 显示项开关与屏幕翻转/反相
+- 电脑：发送 Wake-on-LAN 唤醒包
+- 系统：恢复默认、重启天气钟
+
+## 说明
+
+- 公开仓库中的 `PC_MAC` 为占位符，使用前请改成自己的电脑网卡 MAC。
+- 个人 Wi-Fi 配置不会提交到仓库，设备运行时保存在板子的 `/wifi.json` 和 `/cfg.json` 中。
