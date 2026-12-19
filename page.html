@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桌面天气钟</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b111c;color:#e8eef8;font:15px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:15px 13px 44px;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.hright{display:flex;align-items:center;gap:9px;min-width:0}
+h1{font-size:17px;margin:0;font-weight:600;flex:0 0 auto}
+#ip{font-size:12px;color:#22d3ee;font-family:ui-monospace,Menlo,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rbTop{padding:6px 11px;font-size:12px;border-radius:9px;flex:0 0 auto;letter-spacing:.5px}
+.card{background:#141d2c;border:1px solid #223047;border-radius:15px;padding:15px;margin-bottom:12px}
+h2{font-size:12px;color:#8ea0b8;margin:0 0 11px;font-weight:600;letter-spacing:1px}
+#clock{font:600 36px/1 ui-monospace,Menlo,monospace;letter-spacing:-1.5px;color:#fff}
+#wd{color:#8ea0b8;font-size:13px;margin-top:7px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.k{color:#8ea0b8;font-size:12px}
+.v{font-size:16px;font-family:ui-monospace,Menlo,monospace;margin-top:3px;color:#dbe6f5;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;gap:12px}
+.row+.row{border-top:1px solid #1d283a}
+.row label{color:#c3d0e2;font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#223047}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#22d3ee;border:3px solid #0b111c}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#223047}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#22d3ee}
+input[type=text],input[type=number],select{background:#0c1420;border:1px solid #223047;color:#e8eef8;border-radius:10px;padding:10px 11px;font-size:15px;width:100%;max-width:100%;font-family:inherit}
+button{background:#22d3ee;color:#03212a;border:0;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:600;font-family:inherit}
+button.gh{background:#0c1420;border:1px solid #223047;color:#c3d0e2;font-weight:400}
+button.dg{background:#0c1420;border:1px solid #6b2626;color:#f87171;font-weight:400}
+.sw{width:47px;height:27px;border-radius:14px;background:#223047;position:relative;transition:background .15s;flex:0 0 auto;cursor:pointer}
+.sw.on{background:#22d3ee}
+.sw i{position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on i{left:23px}
+.btns{display:flex;gap:9px;margin-top:13px}
+.btns button{flex:1}
+#hits{max-height:215px;overflow:auto}
+.hit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1d283a;cursor:pointer}
+.hit b{font-size:14px}
+.hit span{color:#8ea0b8;font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22d3ee;color:#03212a;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.srch{display:flex;gap:8px;margin-top:9px}
+.srch input{flex:1;min-width:0;width:auto}
+.srch button{flex:0 0 74px;padding:11px 0}
+#city{text-align:right;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nx{display:flex;gap:7px;align-items:center;flex:0 0 auto}
+.nx input{width:56px;flex:0 0 56px;padding:8px 0;text-align:center}
+.chip{font-size:11px;padding:2px 9px;border-radius:9px;background:#123b45;color:#22d3ee;margin-left:6px;vertical-align:2px}
+.chip.ap{background:#3d2a12;color:#f5b942}
+.wf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note{color:#7d8ea6;font-size:12px;margin-top:10px;line-height:1.5}
+</style></head><body>
+<header><h1>桌面天气钟</h1><div class="hright"><div id="ip">连接中…</div><button class="dg" id="rbTop" title="重启设备（RESET）">RESET</button></div></header>
+
+<div class="card">
+  <div id="clock">--:--</div>
+  <div id="wd">—</div>
+  <div class="g2">
+    <div><div class="k">温度</div><div class="v" id="t">—</div></div>
+    <div><div class="k">天气</div><div class="v" id="wx">—</div></div>
+    <div><div class="k">今日区间</div><div class="v" id="rng">—</div></div>
+    <div><div class="k">降水概率</div><div class="v" id="pop">—</div></div>
+    <div><div class="k">电量</div><div class="v" id="bat">—</div></div>
+    <div><div class="k">信号</div><div class="v" id="rssi">—</div></div>
+  </div>
+</div>
+
+<div class="card"><h2>网络</h2>
+  <div class="row"><label>连接</label><span class="v" id="net" style="margin:0;font-size:14px">—</span></div>
+  <div class="row"><label>固定地址</label><a id="host" href="#" style="color:#22d3ee;font-size:15px;text-decoration:none;font-family:ui-monospace,monospace">—</a></div>
+  <div class="row"><label>IP 地址</label><span class="v" id="nip" style="margin:0;font-size:14px">—</span></div>
+  <div class="row"><label>地址分配</label><span class="v" id="dhcp" style="margin:0;font-size:14px">—</span></div>
+  <div class="wf">
+    <input type="text" id="wssid" placeholder="WiFi 名称">
+    <input type="text" id="wpass" placeholder="WiFi 密码">
+  </div>
+  <div class="btns"><button id="wifi">保存并重启</button></div>
+  <div class="btns" style="margin-top:8px"><button class="gh" id="lock">把当前 IP 固定下来</button></div>
+  <div class="note">以后固定用 <b>weatherclock.local</b> 打开，IP 变了也不怕。热点模式固定是 http://192.168.4.1/；热点：<b>WeatherClock</b> / <b>12345678</b></div>
+</div>
+
+<div class="card"><h2>亮度</h2>
+  <div class="row"><label>日间亮度</label><span class="v" id="vBri" style="margin:0">—</span></div>
+  <input type="range" id="bri" min="5" max="100" step="5">
+  <div class="row"><label>夜间亮度</label><span class="v" id="vNbri" style="margin:0">—</span></div>
+  <input type="range" id="nbri" min="1" max="100" step="1">
+  <div class="row"><label>夜间时段</label>
+    <div class="nx">
+      <input type="number" id="n0" min="0" max="23">
+      <span class="k">至</span>
+      <input type="number" id="n1" min="0" max="23">
+    </div>
+  </div>
+</div>
+
+<div class="card"><h2>城市</h2>
+  <div class="row"><label>当前</label><span class="v" id="city" style="margin:0;font-size:14px">—</span></div>
+  <div class="row"><label>屏幕标签</label><input type="text" id="tag" maxlength="10" placeholder="自动" style="width:104px;text-align:center;padding:8px"></div>
+  <div class="srch">
+    <input type="text" id="q" placeholder="城市名，如 茂名、广州">
+    <button id="go">搜索</button>
+  </div>
+  <div id="hits"></div>
+</div>
+
+<div class="card"><h2>刷新</h2>
+  <div class="row"><label>间隔</label>
+    <select id="iv" style="width:132px">
+      <option value="5">5 分钟</option><option value="10">10 分钟</option>
+      <option value="15">15 分钟</option><option value="30">30 分钟</option>
+      <option value="60">60 分钟</option>
+    </select>
+  </div>
+  <div class="btns"><button id="rf">立即刷新且重新对时</button></div>
+</div>
+
+<div class="card"><h2>显示</h2>
+  <div class="row"><label>上下翻转</label><div class="sw" id="sw_flip"><i></i></div></div>
+  <div class="row"><label>颜色反相</label><div class="sw" id="sw_inv"><i></i></div></div>
+  <div class="row"><label>温度条</label><div class="sw" id="sw_bar"><i></i></div></div>
+  <div class="row"><label>三日预报</label><div class="sw" id="sw_fc"><i></i></div></div>
+</div>
+
+<div class="card"><h2>电脑</h2>
+  <div class="btns"><button id="wake">开电脑</button></div>
+  <div class="note">发送 Wake-on-LAN 魔术包唤醒有线网卡；电脑需接网线并已开启网络唤醒。</div>
+</div>
+
+<div class="card"><h2>系统</h2>
+  <div class="row"><label>运行时长</label><span class="v" id="up" style="margin:0">—</span></div>
+  <div class="btns"><button class="gh" id="dft">恢复默认</button><button class="dg" id="rb">重启</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var S={},inited=false,DEMO=(location.protocol==='file:');
+var DEMO_DATA={ip:'192.168.1.23',mode:'STA',ssid:'HOME-WIFI',host:'weatherclock.local',static:0,rssi:-58,up:7325,bpct:86,bmv:3940,sync:1,hh:23,mm:15,md:'12/15',
+t:20,code:1,pop:20,tmax:[24,23,22],tmin:[16,16,16],
+cfg:{tag:'MAOMING',city:'茂名',lat:21.66,lon:110.92,bri:100,nbri:40,n0:22,n1:7,iv:15,inv:1,flip:0,bar:1,fc:1}};
+var WMO={0:'晴',1:'基本晴',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'小毛雨',53:'毛雨',55:'大毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'强冻雨',71:'小雪',73:'中雪',75:'大雪',77:'米雪',80:'阵雨',81:'强阵雨',82:'暴雨',85:'阵雪',86:'强阵雪',95:'雷阵雨',96:'雷雨冰雹',99:'强雷暴'};
+function $(id){return document.getElementById(id)}
+function p2(n){return ('0'+n).slice(-2)}
+function api(u){
+  if(DEMO){return Promise.resolve(u.indexOf('/s')===0?JSON.stringify(DEMO_DATA):'{"ok":1,"r":[]}')}
+  return fetch(u,{cache:'no-store'}).then(function(r){return r.text()})
+}
+function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},1400)}
+function setv(k,v){return api('/api/set?'+k+'='+encodeURIComponent(v)).then(function(){toast('已保存')}).catch(function(){toast('连接失败')})}
+function fmtUp(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'时'+m+'分':m+'分'}
+function setSw(k,v){var e=$('sw_'+k);if(v){e.classList.add('on')}else{e.classList.remove('on')}}
+function paint(d){
+  S=d;var c=d.cfg||{};
+  $('ip').textContent=d.ip?d.ip:'未联网';
+  var ap=(d.mode==='AP');
+  $('net').innerHTML=(d.ssid||'—')+'<span class="chip'+(ap?' ap':'')+'">'+(ap?'热点':(d.mode==='STA'?'已联网':'离线'))+'</span>';
+  $('nip').textContent=d.ip||'—';
+  $('dhcp').textContent=d['static']?'固定 IP':'自动获取';
+  if(d.host){$('host').textContent=d.host;$('host').href='http://'+d.host+'/'}
+  $('clock').textContent=p2(d.hh)+':'+p2(d.mm);
+  $('wd').textContent=d.md+(d.sync?'  · 已对时':'  · 未对时');
+  $('t').textContent=(d.t===undefined?'—':d.t+'°C');
+  $('wx').textContent=WMO[d.code]||('代码 '+d.code);
+  $('rng').textContent=d.tmin?(d.tmin[0]+' ~ '+d.tmax[0]+'°C'):'—';
+  $('pop').textContent=(d.pop===undefined?'—':d.pop+'%');
+  $('bat').textContent=d.bpct+'%  '+(d.bmv/1000).toFixed(2)+'V';
+  $('rssi').textContent=d.rssi?d.rssi+' dBm':'—';
+  $('up').textContent=fmtUp(d.up);
+  $('city').textContent=(c.city||'—')+'   '+(c.lat?Number(c.lat).toFixed(2):'')+(c.lon?','+Number(c.lon).toFixed(2):'');
+  $('vBri').textContent=c.bri+'%';$('vNbri').textContent=c.nbri+'%';
+  if(!inited){
+    $('bri').value=c.bri;$('nbri').value=c.nbri;$('n0').value=c.n0;$('n1').value=c.n1;
+    $('tag').value=c.tag||'';$('iv').value=c.iv;setSw('flip',c.flip);setSw('inv',c.inv);setSw('bar',c.bar);setSw('fc',c.fc);
+    inited=true;
+  }
+}
+function load(){api('/s').then(function(t){var d;try{d=JSON.parse(t)}catch(e){return}paint(d)}).catch(function(){$('ip').textContent='离线'})}
+['flip','inv','bar','fc'].forEach(function(k){
+  $('sw_'+k).onclick=function(){var nv=this.classList.contains('on')?0:1;setSw(k,nv);setv(k,nv)}
+});
+$('bri').oninput=function(){$('vBri').textContent=this.value+'%'};
+$('bri').onchange=function(){setv('bri',this.value)};
+$('nbri').oninput=function(){$('vNbri').textContent=this.value+'%'};
+$('nbri').onchange=function(){setv('nbri',this.value)};
+$('n0').onchange=function(){setv('n0',this.value)};
+$('n1').onchange=function(){setv('n1',this.value)};
+$('iv').onchange=function(){setv('iv',this.value)};
+$('tag').onchange=function(){setv('tag',this.value)};
+$('go').onclick=function(){
+  var q=$('q').value.replace(/^\\s+|\\s+$/g,'');if(!q)return;
+  $('hits').innerHTML='<div class="k" style="padding:10px 0">搜索中…</div>';
+  api('/api/geo?q='+encodeURIComponent(q)).then(function(t){
+    var d;try{d=JSON.parse(t)}catch(e){return}
+    var r=d.r||[];if(!r.length){$('hits').innerHTML='<div class="k" style="padding:10px 0">没找到，换个写法试试</div>';return}
+    $('hits').innerHTML='';
+    r.forEach(function(it){
+      var el=document.createElement('div');el.className='hit';
+      el.innerHTML='<div><b>'+it.n+'</b><br><span>'+(it.a||'')+(it.c?' · '+it.c:'')+'</span></div><div class="k">'+Number(it.lat).toFixed(2)+','+Number(it.lon).toFixed(2)+'</div>';
+      el.onclick=function(){
+        setv('city',it.n).then(function(){return setv('lat',it.lat)}).then(function(){return setv('lon',it.lon)})
+          .then(function(){if(it.e){return setv('tag',it.e)}});
+        $('hits').innerHTML='';inited=false;setTimeout(load,1200);toast('已切到 '+it.n);
+      };
+      $('hits').appendChild(el);
+    });
+  });
+};
+$('lock').onclick=function(){
+  if(!confirm('把当前 IP 写死到设备？以后每次开机都用这个地址'))return;
+  api('/api/lockip').then(function(){toast('已固定，正在重启…')}).catch(function(){toast('连接失败')});
+};
+$('wifi').onclick=function(){
+  var s=$('wssid').value.replace(/^\s+|\s+$/g,''),p=$('wpass').value;
+  if(!s){toast('先填 WiFi 名称');return}
+  if(!confirm('保存后设备重启并连接「'+s+'」。换网络会取消原来的固定 IP；连不上会自动开热点 WeatherClock / 12345678'))return;
+  api('/api/wifi?s='+encodeURIComponent(s)+'&p='+encodeURIComponent(p)).then(function(){toast('正在重启…')});
+};
+$('wake').onclick=function(){api('/api/wake').then(function(t){var d;try{d=JSON.parse(t)}catch(e){}toast(d&&d.ok?'唤醒包已发送':'发送失败')}).catch(function(){toast('连接失败')})};
+$('rf').onclick=function(){api('/api/refresh').then(function(){inited=false;setTimeout(load,1500);toast('已触发刷新')})};
+$('dft').onclick=function(){if(!confirm('恢复所有设置到出厂默认？'))return;api('/api/def').then(function(){inited=false;setTimeout(load,600);toast('已恢复默认')})};
+function doReset(){if(!confirm('确定重启天气钟（RESET）？'))return;api('/api/reboot').catch(function(){});toast('重启中…')}
+$('rbTop').onclick=doReset;
+$('rb').onclick=doReset;
+load();setInterval(load,5000);
+</script></body></html>
